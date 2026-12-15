@@ -1,0 +1,56 @@
+{
+  "name": "ServiceProviderVerificationInternal",
+  "type": "object",
+  "properties": {
+    "provider_id": {
+      "type": "string"
+    },
+    "observacoes_internas": {
+      "type": "string"
+    },
+    "motivo_bloqueio": {
+      "type": "string"
+    },
+    "etapa_detalhe": {
+      "type": "string"
+    },
+    "referencias_resumo": {
+      "type": "string"
+    },
+    "antecedentes_resumo": {
+      "type": "string"
+    },
+    "revisado_por": {
+      "type": "string"
+    },
+    "revisado_em": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "provider_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

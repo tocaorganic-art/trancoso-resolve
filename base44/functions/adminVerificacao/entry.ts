@@ -44,8 +44,8 @@ Deno.serve(async (req) => {
       const providers = await base44.asServiceRole.entities.ServiceProvider.filter({});
       const provider = providers.find(p => p.email === userEmail || p.created_by === userEmail);
       if (provider) {
-        await base44.asServiceRole.entities.ServiceProvider.update(provider.id, { verified: true });
-        console.log(`[adminVerificacao] Marked provider ${provider.id} as verified`);
+        await base44.asServiceRole.entities.ServiceProvider.update(provider.id, { etapa_verificacao: 'competencia_referencia', status_homologacao: 'em_analise', apto_dispatch: false });
+        console.log(`[adminVerificacao] Provider ${provider.id} avancou para competencia_referencia, sem homologar`);
 
         // Email de confirmação para o prestador
         await base44.asServiceRole.integrations.Core.SendEmail({

@@ -205,6 +205,56 @@
     "relatorio_verificacao_empresa": {
       "type": "string",
       "description": "Relatório da verificação do CNPJ — SOMENTE atualizável via function atualizarStatusVerificacao"
+    },
+    "etapa_verificacao": {
+      "type": "string",
+      "enum": [
+        "dados_basicos",
+        "documentacao_antecedentes",
+        "competencia_referencia",
+        "homologacao"
+      ],
+      "default": "dados_basicos",
+      "description": "Etapa de verificação. Somente function admin altera."
+    },
+    "status_homologacao": {
+      "type": "string",
+      "enum": [
+        "pendente_documentos",
+        "em_analise",
+        "homologado",
+        "bloqueado_reavaliacao"
+      ],
+      "default": "pendente_documentos",
+      "description": "Status de homologação. Somente function admin altera."
+    },
+    "data_ultima_verificacao": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Última verificação concluída. Somente function altera."
+    },
+    "apto_dispatch": {
+      "type": "boolean",
+      "default": false,
+      "description": "Elegível para dispatch. Somente function altera."
+    },
+    "bloqueio_preventivo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Bloqueio preventivo. Somente function altera."
+    },
+    "cidades_atendimento": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Trancoso",
+          "Caraíva",
+          "Arraial d'Ajuda",
+          "Porto Seguro"
+        ]
+      },
+      "description": "Cidades atendidas."
     }
   },
   "required": [
@@ -214,11 +264,13 @@
   "rls": {
     "read": {
       "$or": [
-        { "created_by": "{{user.email}}" },
-        { "user_condition": { "role": "admin" } },
         {
-          "_comment": "Leitura pública permite apenas campos não-sensíveis. A filtragem de campos PII é responsabilidade das functions e do frontend. CPF, CNPJ, documentos e fotos de verificação foram migrados para ServiceProviderPrivate.",
-          "_public": true
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
@@ -227,14 +279,18 @@
     },
     "update": {
       "$and": [
-        { "created_by": "{{user.email}}" },
         {
-          "_comment": "verified, status_verificacao, relatorio_verificacao, data_verificacao, status_verificacao_empresa, relatorio_verificacao_empresa, rating, total_reviews NUNCA devem ser enviados pelo frontend. São controlados exclusivamente pelas functions atualizarStatusVerificacao e adminVerificacao via service role."
+          "created_by": "{{user.email}}"
+        },
+        {
+          "_comment": "verified, status_verificacao, relatorio_verificacao, data_verificacao, status_verificacao_empresa, relatorio_verificacao_empresa, rating, total_reviews, etapa_verificacao, status_homologacao, data_ultima_verificacao, apto_dispatch, bloqueio_preventivo NUNCA devem ser enviados pelo frontend. Controlados por functions via service role."
         }
       ]
     },
     "delete": {
-      "user_condition": { "role": "admin" }
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

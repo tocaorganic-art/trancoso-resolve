@@ -30,6 +30,11 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Prestador não encontrado.' }, { status: 404 });
     }
 
+    const elegivel = provider.status_homologacao === 'homologado' && provider.apto_dispatch === true && provider.bloqueio_preventivo !== true && provider.availability !== 'Indisponível';
+    if (!elegivel) {
+      return Response.json({ error: 'Este prestador não está disponível no momento. Tente outro prestador.' }, { status: 403 });
+    }
+
     // Verifica assinatura ativa do prestador
     const today = new Date().toISOString().split('T')[0];
     const subscriptions = await base44.asServiceRole.entities.Subscription.filter({
