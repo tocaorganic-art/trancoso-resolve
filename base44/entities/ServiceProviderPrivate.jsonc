@@ -31,6 +31,25 @@
       "type": "string",
       "format": "date-time",
       "description": "Data/hora em que o consentimento foi registrado"
+    },
+    "rg": {
+      "type": "string",
+      "description": "RG. PII, só fluxo privado autenticado, nunca grupo ou WhatsApp aberto."
+    },
+    "data_nascimento": {
+      "type": "string",
+      "description": "Data de nascimento. PII, só fluxo privado autenticado."
+    },
+    "nome_mae": {
+      "type": "string",
+      "description": "Nome da mãe. PII, só fluxo privado autenticado."
+    },
+    "comprovantes_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Comprovantes. PII, só fluxo privado autenticado."
     }
   },
   "required": [
@@ -39,8 +58,14 @@
   "rls": {
     "read": {
       "$or": [
-        { "created_by": "{{user.email}}" },
-        { "user_condition": { "role": "admin" } }
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
       ]
     },
     "create": {
@@ -48,12 +73,20 @@
     },
     "update": {
       "$or": [
-        { "created_by": "{{user.email}}" },
-        { "user_condition": { "role": "admin" } }
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
       ]
     },
     "delete": {
-      "user_condition": { "role": "admin" }
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

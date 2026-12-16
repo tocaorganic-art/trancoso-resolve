@@ -11,11 +11,16 @@ const CAMPOS_ADMIN = [
   'relatorio_verificacao_empresa',
   'rating',
   'total_reviews',
+  'etapa_verificacao',
+  'status_homologacao',
+  'data_ultima_verificacao',
+  'apto_dispatch',
+  'bloqueio_preventivo',
 ] as const;
 
 type CampoAdmin = typeof CAMPOS_ADMIN[number];
 
-const ACOES_VALIDAS = ['aprovar', 'reprovar', 'em_analise_manual', 'atualizar_empresa'] as const;
+const ACOES_VALIDAS = ['aprovar', 'reprovar', 'em_analise_manual', 'atualizar_empresa', 'pendente_documentos', 'em_analise', 'homologar', 'bloquear_reavaliacao'] as const;
 type Acao = typeof ACOES_VALIDAS[number];
 
 Deno.serve(async (req) => {
@@ -87,6 +92,24 @@ Deno.serve(async (req) => {
         relatorio_verificacao_empresa: relatorio_empresa || '',
         data_verificacao: agora,
       };
+    }
+
+    if (acao === 'pendente_documentos') {
+      update = { status_homologacao: 'pendente_documentos', etapa_verificacao: 'dados_basicos', apto_dispatch: false, status_verificacao: 'pendente' };
+    } else if (acao === 'em_analise') {
+      update = { status_homologacao: 'em_analise', apto_dispatch: false, status_verificacao: 'em_analise_manual' };
+    } else if (acao === 'homologar') {
+      if (provider.etapa_verificacao !== 'homologacao') {
+        return Response.json({ error: 'Homologação exige etapa_verificacao homologacao.' }, { status: 400 });
+      }
+      update = { verified: true, status_verificacao: 'aprovado', status_homologacao: 'homologado', etapa_verificacao: 'homologacao', apto_dispatch: true, bloqueio_preventivo: false, data_ultima_verificacao: agora, data_verificacao: agora };
+    } else if (acao === 'bloquear_reavaliacao') {
+      if (!motivo || !String(motivo).trim()) return Response.json({ error: 'motivo é obrigatório para bloquear.' }, { status: 400 });
+      update = { status_homologacao: 'bloqueado_reavaliacao', apto_dispatch: false, bloqueio_preventivo: true };
+      await base44.asServiceRole.entities.ServiceProviderVerificationInternal.create({
+        provider_id, motivo_bloqueio: String(motivo), observacoes_internas: String(motivo),
+        etapa_detalhe: provider.etapa_verificacao || '', revisado_por: user.email, revisado_em: agora,
+      });
     }
 
     await base44.asServiceRole.entities.ServiceProvider.update(provider_id, update);

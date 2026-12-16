@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { X, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+const listarHomologados = async (args = {}) => {
+  const res = await base44.functions.invoke('listarPrestadoresHomologados', args);
+  return res?.data?.providers || res?.providers || [];
+};
 
 export default function UrgencyBar({ user }) {
   const [dismissed, setDismissed] = useState(false);
@@ -13,7 +17,7 @@ export default function UrgencyBar({ user }) {
 
   const { data: allProviders } = useQuery({
     queryKey: ['allProvidersUrgency'],
-    queryFn: () => base44.entities.ServiceProvider.list('-created_date', 200),
+    queryFn: () => listarHomologados({ limite: 200 }),
     initialData: [],
     staleTime: 5 * 60 * 1000,
   });
